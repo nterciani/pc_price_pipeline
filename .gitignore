@@ -58,4 +58,4 @@ Roadmap.md
 scripts/
 
 # Local Power BI report
-pc_price_pipeline/analytics/*.pbix
+src/pc_price_pipeline/analytics/*.pbix

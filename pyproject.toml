@@ -28,10 +28,10 @@ module_name = "pc_price_pipeline.definitions"
 code_location_name = "pc_price_pipeline"
 
 [tool.pytest.ini_options]
-testpaths = ["pc_price_pipeline_tests"]
+testpaths = ["tests"]
 python_files = "test_*.py"
 python_classes = "Test*"
 python_functions = "test_*"
 
 [tool.setuptools.packages.find]
-exclude = ["pc_price_pipeline_tests", "pc_price_pipeline_tests.*"]
+where = ["src"]

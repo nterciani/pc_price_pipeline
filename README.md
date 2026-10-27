@@ -115,9 +115,9 @@ The dashboard currently includes analysis such as:
 
 ### Dashboard Preview
 
-<img src="images/Dashboard.png" alt="Dashboard" width="900">
+<img src="docs/images/Dashboard.png" alt="Dashboard" width="900">
 
-<img src="images/Dashboard2.png" alt="Dashboard2" width="900">
+<img src="docs/images/Dashboard2.png" alt="Dashboard2" width="900">
 
 The dashboard provides a user-facing analytics layer on top of the same BigQuery data warehouse used by the pipeline.
 

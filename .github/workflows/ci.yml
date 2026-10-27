@@ -29,7 +29,9 @@ jobs:
           pip check
 
       - name: Authenticate to GCP
-        run: echo '${{ secrets.GCP_SERVICE_ACCOUNT_KEY }}' > key.json
+        env:
+          GCP_SERVICE_ACCOUNT_KEY: ${{ secrets.GCP_SERVICE_ACCOUNT_KEY }}
+        run: printf '%s' "$GCP_SERVICE_ACCOUNT_KEY" > key.json
 
       - name: Run tests
         run: |
