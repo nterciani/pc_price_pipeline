@@ -5,11 +5,11 @@ description = "A Dagster pipeline for scraping and processing PC component prici
 readme = "README.md"
 requires-python = ">=3.10,<3.15"
 dependencies = [
+    "beautifulsoup4",
+    "curl_cffi",
     "dagster",
     "pandas>=2.2,<3.0",
     "pandas-gbq",
-    "beautifulsoup4",
-    "curl_cffi",
     "sentence-transformers",
 ]
 

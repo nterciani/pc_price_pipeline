@@ -1,6 +1,6 @@
 import pandas as pd
 
-from pc_price_pipeline.assets.common.utils import generate_product_key, generate_retailer_id
+from pc_price_pipeline.transform.keys import generate_product_key, generate_retailer_id
 
 def test_product_key_is_deterministic():
     specs = pd.Series(["AMD", "RYZEN 5 5600X", "AM4"])

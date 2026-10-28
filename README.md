@@ -13,10 +13,10 @@ source is Newegg Canada.
 Newegg Canada
       |
       v
-    scraper
+curl + BeautifulSoup scraper
       |
       v
-Dagster assets
+Dagster assets, one chain per component category
       |
       +--> raw prices
       +--> cleaned prices
@@ -32,6 +32,54 @@ BigQuery Warehouse (star schema)
       v
    Power BI
 ```
+
+## Project Structure
+
+```text
+src/pc_price_pipeline/
+├── definitions.py       # Dagster entry point: builds every category's assets
+├── jobs.py              # daily_etl_job
+├── assets/
+│   └── factory.py       # build_category_assets(): raw -> cleaned -> transformed -> store
+├── categories/          # one file per component type (cpu, gpu, memory, motherboard, psu, storage)
+├── scrapers/
+│   ├── scraper.py       # Scraper interface
+│   └── newegg/          # NeweggCurlScraper (curl_cffi + BeautifulSoup, pagination)
+├── transform/           # Transformer base class, cleaning, product keys, text normalization
+├── matching/            # product embeddings and BigQuery vector-search matching
+├── warehouse/           # BigQuery resource, star-schema definitions, MERGE builder, writer
+└── analytics/           # SQL views and the Power BI report
+tests/                   # pytest suite (transformers, scrapers, asset wiring, MERGE SQL)
+docs/images/             # dashboard screenshots used in this README
+```
+
+### How the pieces fit
+
+- **Category** (`categories/<name>.py`) holds everything specific to a component type:
+  listing URLs per retailer, the regex patterns, the spec schema, normalization,
+  and a `Transformer` subclass that extracts specs and builds the product name.
+- **Asset factory** turns a `Category` into four Dagster assets named
+  `raw_<plural>`, `cleaned_<plural>`, `transformed_<plural>` and `store_<plural>`
+  (for example `raw_gpus`). Every category shares the same chain, so only the
+  category file differs.
+- **Scrapers** implement `Scraper.fetch_response(category, url)` and declare a
+  `retailer` key. The raw asset runs each scraper over the category's listings
+  for that retailer.
+- **Transformer** is pure DataFrame logic: `to_intermediate()` extracts specs and
+  keys, and `to_star()` splits the result into the four warehouse tables.
+  Embeddings and product matching run between the two steps in the
+  `transformed` asset because they need BigQuery and the model.
+- **Warehouse** isolates BigQuery access behind a Dagster resource, so the rest
+  of the code does not need GCP credentials to import or test.
+
+### Extending the pipeline
+
+- **New component category:** add `categories/<name>.py` (patterns, specs schema,
+  `Transformer` subclass, and a `Category`) and register it in `CATEGORIES` in
+  `categories/__init__.py`.
+- **New retailer:** add a `Scraper` subclass with a unique `retailer` key, add it
+  to `SCRAPERS` in `scrapers/__init__.py`, and add that retailer's listing URLs
+  to each category's `listings`. Asset names do not change.
 
 ## Implemented Features
 
@@ -72,7 +120,7 @@ traceabliliy between extraction and transformed data.
 
 ### Orchestration and Automation
 
-- Dagster assets are grouped by component category and pipeline stage.
+- Dagster assets are generated per component category by an asset factory and grouped by category.
 - `daily_etl_job` selects the complete set of pipeline assets.
 - GitHub Actions runs the ingestion pipeline daily and supports manual executions.
 
@@ -93,7 +141,7 @@ traceabliliy between extraction and transformed data.
 The project includes a dedicated analytics layer on top of the BigQuery warehouse.
 
 ### SQL Analytics
-The `analytics/` directory contains reusable SQL queries for preparing data for analysis:
+The `src/pc_price_pipeline/analytics/` directory contains reusable SQL queries for preparing data for analysis:
 
 - `price_history.sql` — creates the historical price view used to analyze product prices over time.
 - `daily_product_prices.sql` — prepares daily product price data for identifying significant day-to-day price changes.
@@ -120,6 +168,21 @@ The dashboard currently includes analysis such as:
 <img src="docs/images/Dashboard2.png" alt="Dashboard2" width="900">
 
 The dashboard provides a user-facing analytics layer on top of the same BigQuery data warehouse used by the pipeline.
+
+## Development
+
+Requires Python 3.10+ and access to a GCP project with BigQuery.
+
+```bash
+pip install -e ".[dev]"
+
+pytest                          # unit tests; no GCP credentials needed
+dagster dev                     # open the Dagster UI (loads pc_price_pipeline.definitions)
+dagster job execute -m pc_price_pipeline.definitions -j daily_etl_job
+```
+
+Running the pipeline needs `GCP_PROJECT_ID` and Application Default Credentials
+(or `GOOGLE_APPLICATION_CREDENTIALS`) for BigQuery.
 
 ## Project Goals
 

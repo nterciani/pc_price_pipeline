@@ -1,6 +1,4 @@
-from pc_price_pipeline.assets.common.star_schemas import DIM_MEMORY_SPECS
-from pc_price_pipeline.assets.common.utils import MEMORY_BRAND_PATTERN
-from pc_price_pipeline.assets.memory.memory_transformer import MemoryTransformer
+from pc_price_pipeline.categories.memory import MemoryTransformer
 
 
 def test_memory_transformer_extracts_specs_and_product_key(raw_listing):
@@ -9,7 +7,7 @@ def test_memory_transformer_extracts_specs_and_product_key(raw_listing):
         "Memory",
     )
 
-    result = MemoryTransformer(raw, MEMORY_BRAND_PATTERN, DIM_MEMORY_SPECS).clean_to_intermediate(raw)
+    result = MemoryTransformer().to_intermediate(raw)
 
     row = result.iloc[0]
     assert row["product_brand"] == "CORSAIR"

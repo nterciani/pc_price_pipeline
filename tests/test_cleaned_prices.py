@@ -1,6 +1,6 @@
 import pandas as pd
 
-from pc_price_pipeline.assets.common.cleaned_prices import cleaned_prices_df
+from pc_price_pipeline.transform.cleaner import clean_raw_data
 
 
 def test_cleaned_prices_filters_invalid_and_combo_rows():
@@ -15,7 +15,7 @@ def test_cleaned_prices_filters_invalid_and_combo_rows():
         }
     )
 
-    result = cleaned_prices_df(raw)
+    result = clean_raw_data(raw)
 
     assert result["raw_name"].tolist() == ["Product A"]
     assert result["price"].tolist() == [10.0]
@@ -36,7 +36,7 @@ def test_cleaned_prices_deduplicates_within_hour_but_keeps_later_observation():
         }
     )
 
-    result = cleaned_prices_df(raw)
+    result = clean_raw_data(raw)
 
     assert len(result) == 2
     assert result["price"].tolist() == [10.0, 12.0]

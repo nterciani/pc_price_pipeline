@@ -1,8 +1,6 @@
 import pytest
 
-from pc_price_pipeline.assets.common.star_schemas import DIM_GPU_SPECS
-from pc_price_pipeline.assets.common.utils import GPU_BRAND_PATTERN
-from pc_price_pipeline.assets.gpu.gpu_transformer import GpuTransformer
+from pc_price_pipeline.categories.gpu import GpuTransformer
 
 
 @pytest.mark.parametrize(
@@ -16,7 +14,7 @@ from pc_price_pipeline.assets.gpu.gpu_transformer import GpuTransformer
 def test_gpu_model_line_excludes_chipset_and_memory(raw_listing, raw_name, expected_model_line):
     raw = raw_listing(raw_name, "GPU")
 
-    result = GpuTransformer(raw, GPU_BRAND_PATTERN, DIM_GPU_SPECS).clean_to_intermediate(raw)
+    result = GpuTransformer().to_intermediate(raw)
 
     row = result.iloc[0]
     assert row["model_line"] == expected_model_line

@@ -1,8 +1,6 @@
 import pytest
 
-from pc_price_pipeline.assets.common.star_schemas import DIM_MOTHERBOARD_SPECS
-from pc_price_pipeline.assets.common.utils import MOTHERBOARD_BRAND_PATTERN
-from pc_price_pipeline.assets.motherboard.motherboard_transformer import MotherboardTransformer
+from pc_price_pipeline.categories.motherboard import MotherboardTransformer
 
 
 @pytest.mark.parametrize(
@@ -16,9 +14,7 @@ from pc_price_pipeline.assets.motherboard.motherboard_transformer import Motherb
 def test_motherboard_model_line_removes_metadata_suffixes(raw_listing, raw_name, expected_model_line):
     raw = raw_listing(raw_name, "Motherboard")
 
-    result = MotherboardTransformer(
-        raw, MOTHERBOARD_BRAND_PATTERN, DIM_MOTHERBOARD_SPECS
-    ).clean_to_intermediate(raw)
+    result = MotherboardTransformer().to_intermediate(raw)
 
     row = result.iloc[0]
     assert row["model_line"] == expected_model_line
@@ -30,8 +26,6 @@ def test_motherboard_model_line_removes_metadata_suffixes(raw_listing, raw_name,
 def test_motherboard_model_line_preserves_meaningful_gaming(raw_listing):
     raw = raw_listing("ASUS PRO WS W880-ACE SE GAMING DESKTOP LGA 1700 ATX", "Motherboard")
 
-    result = MotherboardTransformer(
-        raw, MOTHERBOARD_BRAND_PATTERN, DIM_MOTHERBOARD_SPECS
-    ).clean_to_intermediate(raw)
+    result = MotherboardTransformer().to_intermediate(raw)
 
     assert "GAMING" in result.iloc[0]["model_line"]

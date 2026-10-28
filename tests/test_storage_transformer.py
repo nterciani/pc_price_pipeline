@@ -1,8 +1,6 @@
 import pytest
 
-from pc_price_pipeline.assets.common.star_schemas import DIM_STORAGE_SPECS
-from pc_price_pipeline.assets.common.utils import STORAGE_BRAND_PATTERN
-from pc_price_pipeline.assets.storage.storage_transformer import StorageTransformer
+from pc_price_pipeline.categories.storage import StorageTransformer
 
 
 @pytest.mark.parametrize(
@@ -15,7 +13,7 @@ from pc_price_pipeline.assets.storage.storage_transformer import StorageTransfor
 def test_storage_model_line_stops_at_product_model(raw_listing, raw_name, expected_model_line):
     raw = raw_listing(raw_name, "Storage")
 
-    result = StorageTransformer(raw, STORAGE_BRAND_PATTERN, DIM_STORAGE_SPECS).clean_to_intermediate(raw)
+    result = StorageTransformer().to_intermediate(raw)
 
     assert result.iloc[0]["model_line"] == expected_model_line
 
@@ -30,7 +28,7 @@ def test_storage_model_line_stops_at_product_model(raw_listing, raw_name, expect
 def test_storage_legacy_codes_are_flagged_or_retained_without_empty_models(raw_listing, raw_name):
     raw = raw_listing(raw_name, "Storage")
 
-    result = StorageTransformer(raw, STORAGE_BRAND_PATTERN, DIM_STORAGE_SPECS).clean_to_intermediate(raw)
+    result = StorageTransformer().to_intermediate(raw)
 
     assert len(result) <= 1
     if not result.empty:
