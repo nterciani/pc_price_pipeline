@@ -36,4 +36,4 @@ jobs:
 
       - name: Run Dagster ETL
         run: |
-          dagster job execute -m pc_price_pipeline.definitions -j daily_etl_job
+          python -m dagster job execute -m pc_price_pipeline.definitions -j daily_etl_job
